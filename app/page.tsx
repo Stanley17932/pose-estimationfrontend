@@ -15,11 +15,11 @@ export default function Home() {
   };
 
   const downloadVideo = () => {
-    window.open(`http://localhost:8000${result.video_url}`, '_blank');
+    window.open(`${API_URL}${result.video_url}`, '_blank');
   };
 
   const downloadCSV = () => {
-    window.open(`http://localhost:8000${result.csv_url}`, '_blank');
+    window.open(`${API_URL}${result.csv_url}`, '_blank');
   };
 
   return (
