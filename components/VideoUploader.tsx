@@ -47,39 +47,53 @@ export default function VideoUploader({ onUploadComplete }: VideoUploaderProps) 
   };
 
   const handleUpload = async () => {
-    if (!file) return;
+  if (!file) return;
 
-    setUploading(true);
-    setProgress(0);
+  setUploading(true);
+  setProgress(0);
 
-    try {
-      const interval = setInterval(() => {
-        setProgress((prev) => Math.min(prev + 10, 90));
-      }, 500);
+  try {
+    const interval = setInterval(() => {
+      setProgress((prev) => Math.min(prev + 10, 90));
+    }, 500);
 
-      const formData = new FormData();
-      formData.append('file', file);
+    const formData = new FormData();
+    formData.append('file', file);
 
-      const response = await fetch(`${API_URL}/api/upload?` + new URLSearchParams({
-        activity_type: activityType
-      }), {
-        method: 'POST',
-        body: formData,
-      });
+    console.log('Uploading to:', `${API_URL}/api/upload`);
 
-      clearInterval(interval);
-      setProgress(100);
+    const response = await fetch(`${API_URL}/api/upload?` + new URLSearchParams({
+      activity_type: activityType
+    }), {
+      method: 'POST',
+      body: formData,
+    });
 
-      const result = await response.json();
-      onUploadComplete(result);
-    } catch (error) {
-      console.error('Upload failed:', error);
-      alert('Upload failed. Please try again.');
-    } finally {
-      setUploading(false);
-      setProgress(0);
+    clearInterval(interval);
+
+    console.log('Response status:', response.status);
+    console.log('Response ok:', response.ok);
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('Error response:', errorText);
+      throw new Error(`Server error: ${response.status} - ${errorText}`);
     }
-  };
+
+    const result = await response.json();
+    console.log('Success result:', result);
+
+    setProgress(100);
+    onUploadComplete(result);
+    
+  } catch (error) {
+    console.error('Upload failed:', error);
+    alert(`Upload failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  } finally {
+    setUploading(false);
+    setProgress(0);
+  }
+};
 
   return (
     <div className="w-full max-w-2xl mx-auto p-6 space-y-6">
