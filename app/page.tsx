@@ -4,6 +4,9 @@ import { useState } from 'react';
 import VideoUploader from '@/components/VideoUploader';
 import { Video, FileText } from 'lucide-react';
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+
+
 export default function Home() {
   const [result, setResult] = useState<any>(null);
 
